@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import * as FileSystem from 'expo-file-system/legacy';
 
 function extensionFromUri(uri: string): string {
@@ -14,6 +15,10 @@ export async function copiarImagensDoDrone(
   levantamentoId: number,
   uris: string[]
 ): Promise<string[]> {
+  if (Platform.OS === 'web' || !FileSystem.documentDirectory) {
+    return uris;
+  }
+
   const dir = `${FileSystem.documentDirectory}imagens/${levantamentoId}/`;
   await FileSystem.makeDirectoryAsync(dir, { intermediates: true });
 

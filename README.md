@@ -82,6 +82,8 @@ npx eas build -p android --profile preview
 
 O app **não roda no Expo Go**: o módulo ONNX é nativo e exige development build / APK.
 
+No navegador (`npm run web`) as telas funcionam com armazenamento local para desenvolvimento. A detecção YOLO só roda no APK Android.
+
 ## Banco local
 
 - `propriedades(id, nome, criado_em)`

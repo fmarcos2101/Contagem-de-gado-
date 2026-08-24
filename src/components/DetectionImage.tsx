@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 import {
-  Alert,
   Image,
   Pressable,
   StyleSheet,
   Text,
   View,
   useWindowDimensions,
+  type GestureResponderEvent,
 } from 'react-native';
 
 import { Colors } from '@/constants/theme';
 import type { Deteccao } from '@/domain/types';
+import { confirmAction } from '@/utils/dialogs';
 
 type Props = {
   uri: string;
@@ -21,10 +22,20 @@ type Props = {
   onAdd?: (box: { x: number; y: number; width: number; height: number; confidence: number }) => void;
 };
 
+function pressPoint(event: GestureResponderEvent): { x: number; y: number } {
+  const native = event.nativeEvent as typeof event.nativeEvent & {
+    offsetX?: number;
+    offsetY?: number;
+  };
+  const x = Number.isFinite(native.locationX) ? native.locationX : (native.offsetX ?? 0);
+  const y = Number.isFinite(native.locationY) ? native.locationY : (native.offsetY ?? 0);
+  return { x, y };
+}
+
 export function DetectionImage({
   uri,
   detections,
-  addMode,
+  addMode = true,
   editable,
   onRemove,
   onAdd,
@@ -59,22 +70,25 @@ export function DetectionImage({
   return (
     <Pressable
       onPress={(event) => {
-        if (!addMode || !onAdd) return;
-        const { locationX, locationY } = event.nativeEvent;
-        onAdd(toImage(locationX, locationY));
+        if (!editable || !onAdd) return;
+        if (!addMode) return;
+        const point = pressPoint(event);
+        onAdd(toImage(point.x, point.y));
       }}
       style={[styles.canvas, { width: viewWidth, height: viewHeight }]}
     >
-      <Image source={{ uri }} style={styles.image} resizeMode="cover" />
+      <View style={styles.image} pointerEvents="none">
+        <Image source={{ uri }} style={styles.image} resizeMode="cover" />
+      </View>
       {detections.map((det) => (
         <Pressable
           key={det.id}
-          onPress={() => {
-            if (!editable || addMode) return;
-            Alert.alert('Remover detecção', 'Excluir este animal da contagem?', [
-              { text: 'Cancelar', style: 'cancel' },
-              { text: 'Remover', style: 'destructive', onPress: () => onRemove?.(det) },
-            ]);
+          onPress={(event) => {
+            event.stopPropagation?.();
+            if (!editable) return;
+            confirmAction('Remover detecção', 'Excluir este animal da contagem?', () =>
+              onRemove?.(det)
+            );
           }}
           style={[
             styles.box,
@@ -87,7 +101,7 @@ export function DetectionImage({
           ]}
         />
       ))}
-      <View style={styles.badge}>
+      <View style={styles.badge} pointerEvents="none">
         <Text style={styles.badgeText}>{detections.length}</Text>
       </View>
     </Pressable>

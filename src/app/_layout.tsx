@@ -4,17 +4,16 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Colors } from '@/constants/theme';
-import { getDb } from '@/db/client';
+import { initBackend } from '@/db/backend';
 
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    getDb()
+    initBackend()
       .then(() => setReady(true))
-      .catch((error) => {
-        console.warn(error);
-        setReady(true);
+      .catch((err) => {
+        console.warn(err);
       });
   }, []);
 

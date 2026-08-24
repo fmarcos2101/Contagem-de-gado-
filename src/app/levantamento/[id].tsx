@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
@@ -11,6 +11,7 @@ import { listarImagens } from '@/db/imagens';
 import { buscarLevantamento } from '@/db/levantamentos';
 import type { Deteccao, Imagem, LevantamentoResumo } from '@/domain/types';
 import { formatarData } from '@/utils/dates';
+import { notify } from '@/utils/dialogs';
 
 type ImagemComDeteccoes = Imagem & { deteccoes: Deteccao[] };
 
@@ -20,7 +21,7 @@ export default function ResultadoScreen() {
   const levantamentoId = Number(id);
   const [survey, setSurvey] = useState<LevantamentoResumo | null>(null);
   const [imagens, setImagens] = useState<ImagemComDeteccoes[]>([]);
-  const [addMode, setAddMode] = useState(false);
+  const [addMode, setAddMode] = useState(true);
 
   const carregar = useCallback(async () => {
     if (!levantamentoId) return;
@@ -45,9 +46,9 @@ export default function ResultadoScreen() {
   const total = imagens.reduce((sum, item) => sum + item.deteccoes.length, 0);
 
   const confirmar = () => {
-    Alert.alert('Contagem confirmada', `${total} animais salvos neste levantamento.`, [
-      { text: 'OK', onPress: () => router.replace('/') },
-    ]);
+    notify('Contagem confirmada', `${total} animais salvos neste levantamento.`, () => {
+      router.replace('/');
+    });
   };
 
   return (
@@ -68,7 +69,7 @@ export default function ResultadoScreen() {
             onPress={() => setAddMode((value) => !value)}
           />
           <Text style={styles.help}>
-            Toque em um retângulo para remover uma detecção incorreta.
+            Toque na foto para adicionar um animal. Toque em um retângulo para remover.
           </Text>
         </View>
 
