@@ -1,0 +1,3 @@
+# O modelo ONNX canônico fica em:
+# modules/cattle-detector/android/src/main/assets/models/yolov8n.onnx
+# Rode `npm run download-model` para copiar também para esta pasta.
